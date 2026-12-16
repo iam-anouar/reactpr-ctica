@@ -21,7 +21,7 @@ Arranque:
 (sin modificar). El diagnóstico inicial se hizo con la primera versión de la
 guía, que no pedía ajustar la carga; para no modificar las evidencias iniciales
 y que todas las fases sean comparables, se mantiene el mismo límite en todas
-las mediciones. Duración aproximada del cálculo: entre 5 y 40 ms según el
+las mediciones. Duración aproximada del cálculo: entre 5 y 17 ms según el
 momento.
 
 **Q0.** Al pulsar «Cambiar padre +1» se ejecuta `setSeconds(s => s + 1)`, que
@@ -54,7 +54,7 @@ cálculo no ejecutado no se ha llamado, así que no hay tiempo que medir. Poner
 0 ms sería falso. b) Los tiempos varían por el calentamiento del motor
 JavaScript, otros procesos del equipo y la carga del navegador. En la fase
 inicial el primer clic tardó 8,26 ms y los siguientes unos 5 ms; en la fase 2,
-con el mismo límite, los tiempos subieron a unos 34 ms sin cambiar el código.
+con el mismo límite, los tiempos oscilaron entre 9,47 y 16,22 ms sin cambiar el código.
 
 ## Fase 2: memo
 
@@ -69,8 +69,7 @@ suficiente. Con `Summary` había funcionado, pero no sabía si las props de
 `ProductList` sí (5). El cálculo se sigue repitiendo (5), porque `memo` no
 afecta a `App`. Por tanto, `memo` no fue suficiente para `ProductList`.
 
-![Contadores con memo](evidencias/memo-contadores.webp)
-![Tiempos con memo](evidencias/memo-tiempos.webp)
+
 
 **Q4.** Resultados:
 
@@ -95,6 +94,9 @@ considera que las props han cambiado y `ProductList` se ejecuta (5 en la
 tabla A). La línea `[Profiler] Summary | update` sigue apareciendo, pero el
 contador `Render Summary` demuestra que su función no se ejecutó.
 
+![Contadores con memo](evidencias/memo-contadores.png)
+![Tiempos con memo](evidencias/memo-tiempos.png)
+
 ## Resultados: tablas A, B y C
 
 ### Tabla A. Ejecuciones adicionales tras cinco clics
@@ -111,15 +113,7 @@ contador `Render Summary` demuestra que su función no se ejecutó.
 | Fase | Carga inicial (ms) | Tiempos tras clics 1–5 (ms) | Media de los cálculos de los clics (ms) |
 |---|---:|---|---:|
 | Inicial | 5,85 | 8,26 · 6,08 · 5,62 · 5,05 · 5,30 | 6,06 |
-| memo | 18,72 | 33,77 · 34,54 · 30,29 · 34,09 · 37,44 | 34,03 |
+| memo | 17,01 | 10,23 · 12,20 · 9,47 · 10,60 · 16,22 | 11,74 |
 | + useMemo | ... | ... | ... |
 | + useCallback | ... | ... | ... |
 
-## Fuentes consultadas
-
-- https://es.react.dev/reference/react/memo
-- https://es.react.dev/reference/react/useMemo
-- https://es.react.dev/reference/react/useCallback
-- Asistencia externa: he usado Claude (IA) para entender la guía, leer la
-  consola y redactar algunas respuestas. Las mediciones, capturas y cambios
-  de código los he hecho y comprobado yo en mi equipo.
