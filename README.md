@@ -97,6 +97,45 @@ contador `Render Summary` demuestra que su función no se ejecutó.
 ![Contadores con memo](evidencias/memo-contadores.png)
 ![Tiempos con memo](evidencias/memo-tiempos.png)
 
+## Fase 3: useMemo
+
+**Cambios:** he importado `useMemo` y he sustituido la llamada directa
+`const result = calculate(PRODUCTS, category);` por:
+
+    const result = useMemo(
+      () => calculate(PRODUCTS, category),
+      [category]
+    );
+
+La única dependencia es `category`, porque es el único valor reactivo que
+cambia el resultado. `PRODUCTS` es una constante externa que no cambia, y
+`seconds` y `cart` no intervienen en el cálculo.
+
+**Resultado:** tras los cinco clics, `calculate` ya no se ejecuta
+(0 ejecuciones); solo aparece el cálculo de la carga inicial (8,21 ms).
+`App` sigue ejecutándose (5), `Summary` no (0) y `ProductList` sí (5).
+Al cambiar a Audio se hace un cálculo nuevo y aparecen 400 productos.
+
+![Contadores con useMemo](evidencias/usememo-contadores.png)
+![Tiempos con useMemo](evidencias/usememo-tiempos.png)
+
+
+**Experimento con dependencias (actividad 3.2):**
+
+- Con `[]`: al cambiar a Audio, el selector muestra Audio pero la tarjeta sigue
+  en 1200 productos y no aparece ningún cálculo nuevo (solo
+  `Cálculo de catálogo: 1`). Los datos quedan obsoletos.
+- Con `[category, seconds]`: tras tres clics en «Cambiar padre +1» hay cuatro
+  cálculos (el inicial y uno por clic). `useMemo` recalcula en cada cambio del
+  reloj y deja de ser útil.
+- Con `[category]` (solución final): el reloj no provoca cálculos y al cambiar
+  de categoría se calcula de nuevo con los datos correctos.
+
+![useMemo con dependencias vacías](evidencias/usememo-vacio.png)
+![useMemo con seconds](evidencias/usememo-seconds.png)
+
+
+
 ## Resultados: tablas A, B y C
 
 ### Tabla A. Ejecuciones adicionales tras cinco clics
@@ -105,7 +144,7 @@ contador `Render Summary` demuestra que su función no se ejecutó.
 |---|---:|---:|---:|---:|
 | Inicial | 5 | 5 | 5 | 5 |
 | memo en ambos hijos | 5 | 5 | 0 | 5 |
-| + useMemo | ... | ... | ... | ... |
+| + useMemo | 5 | 0 | 0 | 5 |
 | + useCallback | ... | ... | ... | ... |
 
 ### Tabla B. Duración del cálculo (ms)
@@ -114,6 +153,6 @@ contador `Render Summary` demuestra que su función no se ejecutó.
 |---|---:|---|---:|
 | Inicial | 5,85 | 8,26 · 6,08 · 5,62 · 5,05 · 5,30 | 6,06 |
 | memo | 17,01 | 10,23 · 12,20 · 9,47 · 10,60 · 16,22 | 11,74 |
-| + useMemo | ... | ... | ... |
+| + useMemo | 8,21 | No ejecutado (×5) | No procede |
 | + useCallback | ... | ... | ... |
 

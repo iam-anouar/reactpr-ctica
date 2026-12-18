@@ -1,4 +1,4 @@
-import { useState, useEffect, Profiler, memo } from 'react';
+import { useState, useEffect, Profiler, memo, useMemo } from 'react';
 import type { ProfilerOnRenderCallback } from 'react';
 import { Global } from '@emotion/react';
 import { globalStyles, Layout, Header, Section, Controls, Stats, Button, Select, Input, ProductRow } from './styles';
@@ -58,7 +58,12 @@ export default function App() {
   const [cart,setCart] = useState<number[]>([]);
   useEffect(()=>{if(!clock)return;const id=setInterval(()=>setSeconds(s=>s+1),1000);return ()=>clearInterval(id);},[clock]);
   console.count('Render App');
-  const result = calculate(PRODUCTS,category);
+  const result = useMemo(
+  () => calculate(PRODUCTS, category),
+  [category]
+);
   const add = (id: number) => setCart(previous=>[...previous,id]);
   return <Layout><Global styles={globalStyles}/><Header><small>LABORATORIO REACT / RENDIMIENTO</small><h1>Catálogo de productos</h1><p>El reloj modifica el padre, pero no el catálogo.</p></Header><Controls><Button onClick={()=>setSeconds(s=>s+1)}>Cambiar padre +1</Button><Button onClick={()=>setClock(v=>!v)}>{clock?'Pausar reloj':'Iniciar reloj'}</Button><strong>Reloj: {seconds} s</strong><strong>Cesta: {cart.length}</strong><Select value={category} onChange={e=>setCategory(e.target.value)}>{['Todos','Audio','Hogar','Informática'].map(c=><option key={c}>{c}</option>)}</Select></Controls><Stats><Section><small>Productos</small><h2>{result.items.length}</h2></Section><Section><small>Total catálogo</small><h2>{result.total.toLocaleString('es-ES')} €</h2></Section><Section><small>Último cálculo (no tiempo de render)</small><h2>{result.ms.toFixed(2)} ms</h2></Section></Stats><p>Abre la consola (F12). Los contadores muestran ejecuciones, no cambios visuales.</p><Profiler id="Summary" onRender={profile}><Summary category={category}/></Profiler><Profiler id="ProductList" onRender={profile}><ProductList items={result.items} onAdd={add}/></Profiler><SearchBox/></Layout>;
+//const valor = useMemo(() => calcular(dato), [dato]);
+
 }
